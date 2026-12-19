@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body class="p-8 bg-slate-100">
+  <h1 class="text-2xl font-bold">Deploy drill</h1>
+  <p>Health: <span id="health">...</span></p>
+  <p>Connected tabs: <span id="clients">...</span></p>
+  <script>
+    fetch("/health").then(r => r.json()).then(d => health.textContent = d.ok ? "OK" : "Down");
+    io().on("clients", n => clients.textContent = n);
+  </script>
+</body>
+</html>
