@@ -11,7 +11,13 @@ app.use(express.static("public"));
 
 app.get("/health", (req, res) => res.json({ ok: true, uptime: process.uptime() }));
 
-io.on("connection", () => io.emit("clients", io.engine.clientsCount));
+io.on("connection", (socket) => {
+  io.emit("clients", io.engine.clientsCount);
+
+  socket.on("disconnect", () => {
+    io.emit("clients", io.engine.clientsCount);
+  });
+});
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log(`Running on ${PORT}`));
