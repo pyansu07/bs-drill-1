@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="p-8 bg-slate-100">
+  <h1 class="text-2xl font-bold mb-4">Webhook dashboard</h1>
+  <button onclick="send()" class="bg-blue-600 text-white px-3 py-1 rounded">Send event</button>
+  <button onclick="send({ slow: true })" class="bg-amber-600 text-white px-3 py-1 rounded">Send slow event</button>
+  <button onclick="send({ fail: true })" class="bg-red-600 text-white px-3 py-1 rounded">Send failing event</button>
+
+  <table class="mt-4 bg-white w-full text-left">
+    <thead><tr><th class="p-2">ID</th><th>Status</th><th>Attempts</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script>
+    const colors = {
+      delivered: "text-green-600 font-semibold",
+      dead: "text-red-600 font-semibold",
+      pending: "text-gray-500",
+    };
+    async function send(flags = {}) {
+      await fetch("/events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetUrl: location.origin + "/demo-customer", payload: flags }),
+      });
+    }
+    async function load() {
+      const events = await (await fetch("/events")).json();
+      rows.innerHTML = events.map(e =>
+        `<tr><td class="p-2">${e.id}</td><td class="${colors[e.status] || ""}">${e.status}</td><td>${e.attempts}</td></tr>`
+      ).join("");
+    }
+    setInterval(load, 1000);
+    load();
+  </script>
+</body>
+</html>
